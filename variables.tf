@@ -99,6 +99,46 @@ variable "tags" {
   default     = {}
 }
 
+variable "smart_parking" {
+  description = "Optional Smart Parking control plane configuration"
+  type = object({
+    enabled                     = optional(bool, false)
+    region                      = optional(string, null)
+    service_name                = optional(string, "smart-parking")
+    scheduler_job_name          = optional(string, "smart-parking-every-20-min")
+    scheduler_cron              = optional(string, "*/20 * * * *")
+    scheduler_timezone          = optional(string, "Etc/UTC")
+    service_account_name        = optional(string, "smart-parking-sa")
+    scheduler_service_account_name = optional(string, "smart-parking-scheduler-sa")
+    folder_ids                  = optional(list(string), [])
+    container_image             = optional(string, "")
+    default_stoptime            = optional(string, "1730_1-5_eastern")
+    dry_run                     = optional(bool, true)
+    max_actions_per_run         = optional(number, 200)
+    additional_env              = optional(map(string), {})
+    runtime_roles               = optional(list(string), [
+      "roles/cloudasset.viewer",
+      "roles/compute.instanceAdmin.v1",
+      "roles/container.admin",
+      "roles/cloudsql.admin",
+      "roles/logging.logWriter",
+    ])
+  })
+  default = null
+
+  validation {
+    condition = (
+      var.smart_parking == null
+      || !try(var.smart_parking.enabled, false)
+      || (
+        length(try(var.smart_parking.folder_ids, [])) > 0
+        && length(trimspace(try(var.smart_parking.container_image, ""))) > 0
+      )
+    )
+    error_message = "When smart_parking.enabled=true, provide at least one folder ID and a non-empty container image."
+  }
+}
+
 variable "cluster_api_mode" {
   description = "Use Public or Private IP address for the cluster API endpoint"
   type        = string

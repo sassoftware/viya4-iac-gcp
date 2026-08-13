@@ -310,6 +310,34 @@ module "sql_proxy_sa" {
   display_name  = "IAC-managed service account for cluster ${var.prefix} and sql-proxy integration."
 }
 
+module "smart_parking" {
+  source = "./modules/smart_parking"
+  count  = var.smart_parking != null && try(var.smart_parking.enabled, false) ? 1 : 0
+
+  project_id                     = var.project
+  region                         = coalesce(try(var.smart_parking.region, null), local.region)
+  service_name                   = try(var.smart_parking.service_name, "smart-parking")
+  scheduler_job_name             = try(var.smart_parking.scheduler_job_name, "smart-parking-every-20-min")
+  scheduler_cron                 = try(var.smart_parking.scheduler_cron, "*/20 * * * *")
+  scheduler_timezone             = try(var.smart_parking.scheduler_timezone, "Etc/UTC")
+  container_image                = try(var.smart_parking.container_image, "")
+  service_account_name           = try(var.smart_parking.service_account_name, "smart-parking-sa")
+  scheduler_service_account_name = try(var.smart_parking.scheduler_service_account_name, "smart-parking-scheduler-sa")
+  folder_ids                     = try(var.smart_parking.folder_ids, [])
+  default_stoptime               = try(var.smart_parking.default_stoptime, "1730_1-5_eastern")
+  dry_run                        = try(var.smart_parking.dry_run, true)
+  max_actions_per_run            = try(var.smart_parking.max_actions_per_run, 200)
+  additional_env                 = try(var.smart_parking.additional_env, {})
+  runtime_roles                  = try(var.smart_parking.runtime_roles, [
+    "roles/cloudasset.viewer",
+    "roles/compute.instanceAdmin.v1",
+    "roles/container.admin",
+    "roles/cloudsql.admin",
+    "roles/logging.logWriter",
+  ])
+  tags = var.tags
+}
+
 module "google_netapp" {
   source = "./modules/google_netapp"
 

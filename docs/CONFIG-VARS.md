@@ -12,6 +12,7 @@ Supported configuration variables are listed in the table below.  All variables 
   - [Networking](#networking)
     - [Use Existing](#use-existing)
   - [General](#general)
+  - [Smart Parking](#smart-parking)
   - [Nodepools](#nodepools)
     - [Default Nodepool](#default-nodepool)
     - [Additional Nodepools](#additional-nodepools)
@@ -122,6 +123,50 @@ The application of a Kubernetes version in Google Cloud has some limitations whe
 | tags | Map of common tags to be placed on all Google Cloud resources created by this script | map | {} | |
 | ssh_public_key | File name of public ssh key for jump and nfs VM | string | null | Required with `create_jump_vm=true` or `storage_type=standard` |
 | cluster_api_mode | Public or private IP for the cluster api| string|"public"|Valid Values: "public", "private" |
+
+## Smart Parking
+
+Smart Parking is optional and disabled by default. When enabled, this module provisions:
+
+- A Cloud Run service endpoint for Smart Parking evaluations
+- A Cloud Scheduler job that triggers every 20 minutes
+- Service accounts and IAM bindings for runtime and scheduler invocation
+
+The runtime service applies schedules from labels:
+
+- `stoptime`: required for explicit control
+- `starttime`: optional startup schedule
+
+Label format:
+
+- `HHMM_DayRange_Timezone`
+- Example: `1730_1-5_eastern`
+
+If a resource does not have a valid `stoptime`, Smart Parking applies the default `1730_1-5_eastern`.
+
+| Name | Description | Type | Default | Notes |
+| :--- | ---: | ---: | ---: | ---: |
+| smart_parking | Optional Smart Parking control plane settings | object | null | Set `enabled=true` to deploy. When enabled, `folder_ids` and `container_image` are required. |
+
+`smart_parking` object fields:
+
+| Field | Description | Type | Default |
+| :--- | :--- | :--- | :--- |
+| enabled | Enable Smart Parking deployment | bool | false |
+| region | Deployment region for Cloud Run and Scheduler | string | null (falls back to deployment region) |
+| service_name | Cloud Run service name | string | smart-parking |
+| scheduler_job_name | Cloud Scheduler job name | string | smart-parking-every-20-min |
+| scheduler_cron | Scheduler cron expression | string | */20 * * * * |
+| scheduler_timezone | Cloud Scheduler timezone | string | Etc/UTC |
+| service_account_name | Runtime service account ID | string | smart-parking-sa |
+| scheduler_service_account_name | Scheduler invoker service account ID | string | smart-parking-scheduler-sa |
+| folder_ids | Folder IDs/scopes to evaluate, for example `folders/123456789012` | list(string) | [] |
+| container_image | Smart Parking Cloud Run image URI | string | "" |
+| default_stoptime | Fallback stoptime label | string | 1730_1-5_eastern |
+| dry_run | Log actions without changing resources | bool | true |
+| max_actions_per_run | Safety cap on actions per run | number | 200 |
+| additional_env | Extra environment variables passed to service | map(string) | {} |
+| runtime_roles | IAM roles granted to runtime service account | list(string) | cloudasset.viewer, compute.instanceAdmin.v1, container.admin, cloudsql.admin, logging.logWriter |
 
 
 ## Nodepools

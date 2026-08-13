@@ -19,6 +19,15 @@ ssh_public_key              = "~/.ssh/id_rsa.pub"
 # add labels to the created resources
 tags = {} # e.g., { "key1" = "value1", "key2" = "value2" }
 
+# Smart Parking (optional)
+# smart_parking = {
+#   enabled         = true
+#   folder_ids      = ["folders/<mg-zone1-folder-id>", "folders/<mg-zone2-folder-id>"]
+#   container_image = "<region>-docker.pkg.dev/<project>/<repo>/smart-parking:latest"
+#   default_stoptime = "1730_1-5_eastern"
+#   dry_run         = true
+# }
+
 # Postgres config - By having this entry a database server is created. If you do not
 #                   need an external database server remove the 'postgres_servers'
 #                   block below.

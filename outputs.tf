@@ -117,3 +117,13 @@ output "storage_type_backend" {
 output "netapp_volume_path" {
   value       = local.storage_type_backend == "netapp" ? var.netapp_volume_path : "export"
 }
+
+output "smart_parking_service_url" {
+  description = "Smart Parking Cloud Run service URL"
+  value       = var.smart_parking != null && try(var.smart_parking.enabled, false) ? module.smart_parking[0].service_url : null
+}
+
+output "smart_parking_scheduler_job_name" {
+  description = "Smart Parking Cloud Scheduler job name"
+  value       = var.smart_parking != null && try(var.smart_parking.enabled, false) ? module.smart_parking[0].scheduler_job_name : null
+}
