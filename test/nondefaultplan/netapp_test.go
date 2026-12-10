@@ -55,6 +55,12 @@ func TestPlanNetApp(t *testing.T) {
 			AttributeJsonPath: "{$}",
 			AssertFunction:    assert.NotEqual,
 		},
+		// STANDARD/PREMIUM/EXTREME service levels require hyphens in volume_id and reject
+		"volumeName": {
+			Expected:          `net-app-netapp-volume`,
+			ResourceMapName:   "module.google_netapp[0].google_netapp_volume.netapp-nfs-volume",
+			AttributeJsonPath: "{$.name}",
+		},
 		"volumeProtocols": {
 			Expected:          `["NFSV4"]`,
 			ResourceMapName:   "module.google_netapp[0].google_netapp_volume.netapp-nfs-volume",
@@ -115,6 +121,12 @@ func TestPlanNetAppFlex(t *testing.T) {
 			Expected:          `UNIFIED`,
 			ResourceMapName:   "module.google_netapp[0].google_netapp_storage_pool.netapp-tf-pool",
 			AttributeJsonPath: "{$.type}",
+		},
+		// FLEX (Flex Unified) service level requires underscores in volume_id and rejects
+		"volumeName": {
+			Expected:          `net_app_flex_netapp_volume`,
+			ResourceMapName:   "module.google_netapp[0].google_netapp_volume.netapp-nfs-volume",
+			AttributeJsonPath: "{$.name}",
 		},
 	}
 

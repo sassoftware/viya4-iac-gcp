@@ -68,7 +68,9 @@ resource "google_netapp_storage_pool" "netapp-tf-pool" {
 
 resource "google_netapp_volume" "netapp-nfs-volume" {
   location = var.region
-  name             = "${var.prefix}-netapp-volume"
+  # volume_id naming differs by service level: STANDARD/PREMIUM/EXTREME require hyphens and
+  # reject underscores, while FLEX requires underscores and rejects hyphens.
+  name             = var.service_level == "FLEX" ? replace("${var.prefix}-netapp-volume", "-", "_") : "${var.prefix}-netapp-volume"
   capacity_gib     = var.capacity_gib # Size can be up to space available in pool
   share_name       = var.volume_path
   storage_pool     = google_netapp_storage_pool.netapp-tf-pool.name
