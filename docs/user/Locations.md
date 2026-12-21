@@ -6,8 +6,8 @@ You control the location of your Viya4 IAC resources by setting the `location` v
 
 The GKE control plane type is controlled by the `regional` variable.
 
-- `regional = true` (default): a regional control plane is created in the resolved region.
-- `regional = false`: a zonal control plane is created in the resolved zone.
+- `regional = true`: a regional control plane is created in the resolved region.
+- `regional = false` (default): a zonal control plane is created in the resolved zone.
 
 The `location` variable controls node and VM placement and is also used to resolve region/zone values.
 
